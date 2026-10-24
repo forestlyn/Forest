@@ -14,6 +14,7 @@
 #include "Components/CanvasComponent.h"
 #include "Components/RectTransformComponent.h"
 #include "Components/UIImageComponent.h"
+#include "Components/UITextComponent.h"
 #include "Components/RelationshipComponent.h"
 
 namespace Engine
@@ -44,6 +45,7 @@ namespace Engine
         RectTransformComponent,
         TransformComponent,
         UIImageComponent,
+        UITextComponent,
         CanvasComponent,
         CameraComponent,
         SpriteComponent,
@@ -58,7 +60,7 @@ namespace Engine
 
     using WorldTransformComponents = ComponentGroup<CameraComponent, SpriteComponent, CircleComponent,
         SpriteAnimationComponent, Rigidbody2DComponent, BoxCollider2DComponent, CircleCollider2DComponent>;
-    using RectTransformComponents = ComponentGroup<CanvasComponent, UIImageComponent>;
+    using RectTransformComponents = ComponentGroup<CanvasComponent, UIImageComponent, UITextComponent>;
 
     // Only types that have a ScriptCore managed wrapper belong here.
     using ScriptableComponents = ComponentGroup<TransformComponent, Rigidbody2DComponent>;
@@ -72,5 +74,6 @@ namespace Engine
         Rigidbody2DComponent,
         BoxCollider2DComponent,
         CircleCollider2DComponent,
-        UIImageComponent>;
+        UIImageComponent,
+        UITextComponent>;
 }

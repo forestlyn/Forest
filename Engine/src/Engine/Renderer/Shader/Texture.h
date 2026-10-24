@@ -33,6 +33,8 @@ namespace Engine::Renderer
     {
     public:
         static Ref<Texture2D> Create(uint32_t width, uint32_t height);
+        // Linear clamp sampler and render-thread destruction for dynamically cached glyph pages.
+        static Ref<Texture2D> CreateGlyphPage(uint32_t width, uint32_t height);
         static Ref<Texture2D> Create(const std::string &path);
     };
 

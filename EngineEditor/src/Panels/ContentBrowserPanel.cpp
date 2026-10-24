@@ -4,6 +4,8 @@
 #include "Engine/pcheader.h"
 #include "Engine/Resource/ResourceManager.h"
 #include "Payload/DragDropPayload.h"
+#include <algorithm>
+#include <cctype>
 namespace EngineEditor
 {
     ContentBrowserPanel::ContentBrowserPanel() : m_CurrentDirectory(Engine::Project::GetActiveProjectAssetDirectory()),
@@ -61,6 +63,7 @@ namespace EngineEditor
             {
                 const wchar_t *itemPath = path.c_str();
                 std::string extStr = path.extension().string();
+                std::transform(extStr.begin(), extStr.end(), extStr.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
                 const char *ext = extStr.c_str();
                 const char *payloadType = "CONTENT_BROWSER_ITEM";
                 if (extStr == ".scene")
@@ -70,6 +73,10 @@ namespace EngineEditor
                 else if (extStr == ".png" || extStr == ".jpg")
                 {
                     payloadType = EngineEditor::ResourcePayloadTrait<Engine::Renderer::Texture2D>::value;
+                }
+                else if (extStr == ".ttf" || extStr == ".otf")
+                {
+                    payloadType = EngineEditor::ResourcePayloadTrait<Engine::Font>::value;
                 }
                 ImGui::SetDragDropPayload(payloadType, itemPath, (wcslen(itemPath) + 1) * sizeof(wchar_t));
                 ImGui::EndDragDropSource();

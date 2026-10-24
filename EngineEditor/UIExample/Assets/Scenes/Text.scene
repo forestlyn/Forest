@@ -1,0 +1,279 @@
+Scene: Text
+Entities:
+  - EntityID: 100
+    TagComponent: {Tag: "Text Canvas"}
+    RelationshipComponent: {Parent: 0, SiblingOrder: 0}
+    RectTransformComponent:
+      AnchorMin: [0.5, 0.5]
+      AnchorMax: [0.5, 0.5]
+      AnchoredPosition: [0, 0]
+      SizeDelta: [100, 100]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.025, 0.04, 0.065, 1]
+      RaycastTarget: false
+    CanvasComponent:
+      ReferenceResolution: [1280, 720]
+      ScaleMode: ScaleWithScreenSize
+      MatchWidthOrHeight: 0.5
+      SortOrder: 0
+  - EntityID: 200
+    TagComponent: {Tag: "Title"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 0}
+    RectTransformComponent:
+      AnchorMin: [0.5, 0.5]
+      AnchorMax: [0.5, 0.5]
+      AnchoredPosition: [0, -240]
+      SizeDelta: [1000, 120]
+      Pivot: [0.5, 0.5]
+    UITextComponent:
+      Text: "森林引擎\nForest Engine"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 48
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Center
+      VerticalAlignment: Middle
+      RaycastTarget: false
+  - EntityID: 210
+    TagComponent: {Tag: "Subtitle"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 1}
+    RectTransformComponent:
+      AnchorMin: [0.5, 0.5]
+      AnchorMax: [0.5, 0.5]
+      AnchoredPosition: [0, -140]
+      SizeDelta: [1100, 50]
+      Pivot: [0.5, 0.5]
+    UITextComponent:
+      Text: "中文与 English · UTF-8 · 12345"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 24
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Center
+      VerticalAlignment: Middle
+      RaycastTarget: false
+  - EntityID: 300
+    TagComponent: {Tag: "Left Top"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 2}
+    RectTransformComponent:
+      AnchorMin: [0.05, 0.5]
+      AnchorMax: [0.33, 0.5]
+      AnchoredPosition: [0, -55]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Left / Top\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Left
+      VerticalAlignment: Top
+      RaycastTarget: false
+  - EntityID: 301
+    TagComponent: {Tag: "Center Top"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 3}
+    RectTransformComponent:
+      AnchorMin: [0.36, 0.5]
+      AnchorMax: [0.64, 0.5]
+      AnchoredPosition: [0, -55]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Center / Top\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Center
+      VerticalAlignment: Top
+      RaycastTarget: false
+  - EntityID: 302
+    TagComponent: {Tag: "Right Top"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 4}
+    RectTransformComponent:
+      AnchorMin: [0.67, 0.5]
+      AnchorMax: [0.95, 0.5]
+      AnchoredPosition: [0, -55]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Right / Top\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Right
+      VerticalAlignment: Top
+      RaycastTarget: false
+  - EntityID: 310
+    TagComponent: {Tag: "Left Middle"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 5}
+    RectTransformComponent:
+      AnchorMin: [0.05, 0.5]
+      AnchorMax: [0.33, 0.5]
+      AnchoredPosition: [0, 20]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Left / Middle\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Left
+      VerticalAlignment: Middle
+      RaycastTarget: false
+  - EntityID: 311
+    TagComponent: {Tag: "Center Middle"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 6}
+    RectTransformComponent:
+      AnchorMin: [0.36, 0.5]
+      AnchorMax: [0.64, 0.5]
+      AnchoredPosition: [0, 20]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Center / Middle\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Center
+      VerticalAlignment: Middle
+      RaycastTarget: false
+  - EntityID: 312
+    TagComponent: {Tag: "Right Middle"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 7}
+    RectTransformComponent:
+      AnchorMin: [0.67, 0.5]
+      AnchorMax: [0.95, 0.5]
+      AnchoredPosition: [0, 20]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Right / Middle\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Right
+      VerticalAlignment: Middle
+      RaycastTarget: false
+  - EntityID: 320
+    TagComponent: {Tag: "Left Bottom"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 8}
+    RectTransformComponent:
+      AnchorMin: [0.05, 0.5]
+      AnchorMax: [0.33, 0.5]
+      AnchoredPosition: [0, 95]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Left / Bottom\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Left
+      VerticalAlignment: Bottom
+      RaycastTarget: false
+  - EntityID: 321
+    TagComponent: {Tag: "Center Bottom"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 9}
+    RectTransformComponent:
+      AnchorMin: [0.36, 0.5]
+      AnchorMax: [0.64, 0.5]
+      AnchoredPosition: [0, 95]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Center / Bottom\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Center
+      VerticalAlignment: Bottom
+      RaycastTarget: false
+  - EntityID: 322
+    TagComponent: {Tag: "Right Bottom"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 10}
+    RectTransformComponent:
+      AnchorMin: [0.67, 0.5]
+      AnchorMax: [0.95, 0.5]
+      AnchoredPosition: [0, 95]
+      SizeDelta: [0, 65]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.06, 0.1, 0.15, 1]
+      RaycastTarget: false
+    UITextComponent:
+      Text: "Right / Bottom\n文字对齐"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Right
+      VerticalAlignment: Bottom
+      RaycastTarget: false
+  - EntityID: 500
+    TagComponent: {Tag: "Static button background"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 20}
+    RectTransformComponent:
+      AnchorMin: [0.5, 0.5]
+      AnchorMax: [0.5, 0.5]
+      AnchoredPosition: [0, 235]
+      SizeDelta: [280, 64]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.08, 0.36, 0.27, 1]
+      RaycastTarget: false
+  - EntityID: 501
+    TagComponent: {Tag: "Button label"}
+    RelationshipComponent: {Parent: 500, SiblingOrder: 0}
+    RectTransformComponent:
+      AnchorMin: [0.5, 0.5]
+      AnchorMax: [0.5, 0.5]
+      AnchoredPosition: [0, 0]
+      SizeDelta: [280, 64]
+      Pivot: [0.5, 0.5]
+    UITextComponent:
+      Text: "开始游戏"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 32
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Center
+      VerticalAlignment: Middle
+      RaycastTarget: false
+  - EntityID: 600
+    TagComponent: {Tag: "P3 note"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 30}
+    RectTransformComponent:
+      AnchorMin: [0.5, 0.5]
+      AnchorMax: [0.5, 0.5]
+      AnchoredPosition: [0, 310]
+      SizeDelta: [1100, 36]
+      Pivot: [0.5, 0.5]
+    UITextComponent:
+      Text: "P3 文字示例 · 按钮交互将在 P4 实现"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 18
+      Color: [0.92, 0.96, 1, 1]
+      HorizontalAlignment: Center
+      VerticalAlignment: Middle
+      RaycastTarget: false

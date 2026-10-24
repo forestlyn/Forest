@@ -26,6 +26,7 @@ namespace EngineEditor
         Engine::BoxCollider2DComponent,
         Engine::CircleCollider2DComponent,
         Engine::UIImageComponent,
+        Engine::UITextComponent,
         Engine::ScriptComponent>;
 
     template <typename T>

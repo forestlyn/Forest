@@ -114,7 +114,7 @@ namespace Engine
             return;
         const glm::vec2 viewport(m_ViewportWidth, m_ViewportHeight);
         const auto layout = UI::CalculateLayout(m_Registry, viewport);
-        UI::RenderImages(m_Registry, layout, viewport);
+        UI::Render(m_Registry, layout, viewport);
     }
 
     bool Scene::HasValidCanvas() const

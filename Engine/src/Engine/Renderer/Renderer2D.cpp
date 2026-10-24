@@ -212,6 +212,12 @@ namespace Engine::Renderer
     void Renderer2D::Shutdown()
     {
         ENGINE_PROFILING_FUNC();
+        // Cached UI pages must not survive until static destruction after the GL context.
+        auto textures = std::move(m_SceneData.TextureSlots);
+        m_SceneData.TextureSlots = {};
+        ENQUEUE_RENDER_COMMAND(textures)
+        // The command's owned references are released on the render thread.
+        ENQUEUE_RENDER_COMMAND_END()
     }
 
     void Renderer2D::BeginScene(glm::mat4 viewProjectionMatrix)
@@ -290,6 +296,10 @@ namespace Engine::Renderer
 #endif
             FlushLine();
         }
+        // FlushQuad owns the textures needed by queued draws. Do not pin old glyph pages
+        // in unused batching slots across frames, otherwise LRU eviction cannot reclaim them.
+        for (size_t i = 1; i < m_SceneData.TextureSlots.size(); ++i)
+            m_SceneData.TextureSlots[i].reset();
     }
 
     /// @brief flush the draw calls
@@ -503,6 +513,12 @@ namespace Engine::Renderer
         const float TilingFactor = 1.0f;
 
         DrawQuadInternal(transform, tintColor, TextureIndex, TilingFactor, entityID);
+    }
+
+    void Renderer2D::DrawQuadUV(const glm::mat4 &transform, const Ref<Texture2D> &texture, const glm::vec2 *uv, const glm::vec4 &color, int entityID)
+    {
+        const float index = GetTextureIndex(texture);
+        DrawQuadInternal(transform, color, index, 1.0f, entityID, uv);
     }
 
     void Renderer2D::DrawCircle(const glm::vec3 &position, const float radius, const glm::vec4 &color, float thickness, float fade, int entityID)

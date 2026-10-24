@@ -6,6 +6,8 @@
 #include "Engine/Serialization/SceneSerialize.h"
 #include "Engine/Project/Project.h"
 #include "Engine/Scripts/ScriptEngine.h"
+#include "Engine/UI/UIRenderer.h"
+#include "Engine/UI/UITextLayout.h"
 #include <mono/metadata/object.h>
 #include <mono/metadata/class.h>
 #include <mono/metadata/appdomain.h>
@@ -149,6 +151,121 @@ namespace
         auto e = scene.CreateCanvas();
         e.GetComponent<CanvasComponent>().ScaleMode = CanvasScaleMode::ConstantPixelSize;
         return e;
+    }
+
+    void TextPixels(Target &target, const fs::path &output)
+    {
+        auto font = Font::Create(Project::GetActiveProjectAssetPath("Fonts/NotoSansCJKsc-Regular.otf").string());
+        Check(bool(font), "Chinese GPU test font");
+        auto scene = CreateRef<Scene>();
+        auto canvas = Canvas(*scene);
+        auto label = scene->CreateUIEntity(canvas, "Chinese");
+        auto &rect = label.GetComponent<RectTransformComponent>();
+        rect.AnchorMin = rect.AnchorMax = rect.Pivot = {0,0};
+        const float ascent = font->GetMetrics().Ascent * font->ScaleForHeight(48);
+        rect.AnchoredPosition = {8, 8 + std::ceil(ascent) - ascent};
+        rect.SizeDelta = {110,80};
+        auto &text = label.AddComponent<UITextComponent>();
+        text.Text = "森"; text.FontSize = 48;
+        text.FontRef.SetPath("Fonts/NotoSansCJKsc-Regular.otf");
+        text.FontRef.instance = font;
+        text.Color = {0.25f,1,0.5f,0.5f};
+        target.Reset(128,96); scene->SetViewportSize(128,96); scene->RenderUI();
+        std::vector<Pixel> pixels(128*96);
+        ENQUEUE_RENDER_COMMAND(&pixels)
+        glReadBuffer(GL_COLOR_ATTACHMENT0);
+        glReadPixels(0,0,128,96,GL_RGBA,GL_UNSIGNED_BYTE,pixels.data());
+        ENQUEUE_RENDER_COMMAND_END()
+        Core::Application::Get().FlushRendererCommands();
+        const auto bitmap = font->Rasterize(font->ResolveGlyph(0x68ee),48);
+        const int left = 8 + bitmap.OffsetX, top = 8 + static_cast<int>(std::ceil(ascent)) + bitmap.OffsetY;
+        int visible = 0;
+        for (int y = 0; y < bitmap.Height; ++y) for (int x = 0; x < bitmap.Width; ++x)
+        {
+            auto pixel = pixels[(95-top-y)*128 + left+x];
+            float coverage = bitmap.Coverage[y*bitmap.Width+x] * 0.5f;
+            Check(std::abs(int(pixel.G)-coverage) < 3 && std::abs(int(pixel.R)-coverage*0.25f) < 3 &&
+                  std::abs(int(pixel.B)-coverage*0.5f) < 3, "glyph CPU/GPU coverage, Y orientation, tint and alpha");
+            visible += pixel.G > 10;
+        }
+        Check(visible > 50,"Chinese pixels visible");
+        target.Save(output / "text-glyph.ppm");
+        const auto first = UI::GetGlyphStatistics();
+        target.Reset(128,96); scene->RenderUI();
+        const auto second = UI::GetGlyphStatistics();
+        Check(first.Rasterizations == second.Rasterizations && first.Uploads == second.Uploads, "static text does not rasterize or upload again");
+        text.Text = "森森森森森森森森";
+        Renderer::Renderer2D::SetMaxQuads(2);
+        target.Reset(128,96); scene->RenderUI();
+        Core::Application::Get().FlushRendererCommands();
+        Renderer::Renderer2D::SetMaxQuads(10000);
+        auto batchSample = target.Read(left+bitmap.Width/2, top+bitmap.Height/2);
+        auto reference = pixels[(95-top-bitmap.Height/2)*128 + left+bitmap.Width/2];
+        Check(std::abs(int(batchSample.G)-int(reference.G)) < 3, "glyph UV retained across vertex batch flush");
+        text.Text = "森";
+        Image(*scene,canvas,{0,0},{128,96},{1,0,0,1},100);
+        target.Reset(128,96); scene->RenderUI();
+        target.Expect(left+bitmap.Width/2,top+bitmap.Height/2,255,0,0,"later Image covers earlier Text");
+        label.SetSiblingIndex(UINT32_MAX);
+        text.Color = {1,1,1,1};
+        target.Reset(128,96); scene->RenderUI();
+        // Locate an opaque point from the actual font, rather than relying on a guessed glyph shape.
+        const auto peak = std::max_element(bitmap.Coverage.begin(),bitmap.Coverage.end()) - bitmap.Coverage.begin();
+        const int px = left + int(peak % bitmap.Width), py = top + int(peak / bitmap.Width);
+        auto sample = target.Read(px,py);
+        Check(sample.R > 250 && sample.G > 245 && sample.B > 245,"later Text covers earlier Image");
+        label.AddComponent<UIImageComponent>().Color = {0,0,1,1};
+        target.Reset(128,96); scene->RenderUI();
+        sample = target.Read(px,py);
+        Check(sample.R > 245 && sample.G > 245,"same entity Image precedes Text");
+        text.SetEnabled(false);
+        target.Reset(128,96); scene->RenderUI();
+        target.Expect(px,py,0,0,255,"disabled text preserves Image");
+        canvas.GetComponent<RectTransformComponent>().SetEnabled(false);
+        target.Reset(128,96); scene->RenderUI();
+        target.Expect(px,py,0,0,0,"disabled parent hides text subtree");
+        CheckGL("Text pixels");
+    }
+
+    void GlyphCacheLimits()
+    {
+        auto font = Font::Create(Project::GetActiveProjectAssetPath("Fonts/NotoSansCJKsc-Regular.otf").string());
+        UI::UIGlyphCache cache(64, 2);
+        cache.BeginFrame({{font->GetIdentity(),32}});
+        for (int c = 33; c < 127; ++c) cache.Get(font,32,font->ResolveGlyph(c));
+        cache.Upload();
+        auto stats = cache.GetStatistics();
+        Check(stats.Pages == 2 && stats.CapacityMisses > 0,"glyph multi-page budget and overflow");
+        const auto rasterized = stats.Rasterizations;
+        cache.Get(font,32,font->ResolveGlyph('!'));
+        Check(cache.GetStatistics().Rasterizations == rasterized,"cache hit avoids rasterization");
+        auto held = cache.Get(font,32,font->ResolveGlyph('!'));
+        Core::Application::Get().FlushRendererCommands();
+        cache.BeginFrame({{font->GetIdentity(),36}});
+        auto next = cache.Get(font,36,font->ResolveGlyph('A'));
+        Check(cache.GetStatistics().Evictions == 1 && held && held->Texture,"LRU evicts cache group while captured page survives");
+        Check(cache.GetStatistics().Pages + cache.GetStatistics().RetiredPages <= 2,"retained pages count toward budget");
+        held.reset(); next.reset(); cache.Clear();
+        Core::Application::Get().FlushRendererCommands();
+        Check(cache.GetStatistics().Pages == 0 && cache.GetStatistics().RetiredPages == 0,"cache clear releases pages safely");
+        UI::UIGlyphCache singlePage(64,1);
+        singlePage.BeginFrame({{font->GetIdentity(),32}});
+        auto oldGlyph = singlePage.Get(font,32,font->ResolveGlyph('A'));
+        Check(oldGlyph && oldGlyph->Texture, "single-page glyph created");
+        singlePage.Upload();
+        const glm::vec2 uv[] = {{0,0},{1,0},{1,1},{0,1}};
+        Renderer::RenderCommand::BeginOverlay();
+        Renderer::Renderer2D::BeginScene(glm::mat4(1));
+        Renderer::Renderer2D::DrawQuadUV(glm::mat4(1),oldGlyph->Texture,uv,glm::vec4(1));
+        Renderer::Renderer2D::EndScene();
+        Renderer::RenderCommand::EndOverlay();
+        oldGlyph.reset();
+        singlePage.BeginFrame({{font->GetIdentity(),36}});
+        auto resized = singlePage.Get(font,36,font->ResolveGlyph('A'));
+        Check(resized && resized->Texture, "resize reclaims a page held by queued rendering, without stale batching slots");
+        resized.reset(); singlePage.Clear();
+        Core::Application::Get().FlushRendererCommands();
+        CheckGL("Glyph cache lifetime");
     }
 
     void WriteTexture(const fs::path &path)
@@ -348,8 +465,31 @@ int main(int argc, char **argv)
             example->OnUpdateEditor(0.0f, glm::mat4(1));
             target.Save(output / "example-1280x720.ppm");
             CheckGL("Example preview");
+            TextPixels(target, output);
+            GlyphCacheLimits();
+            auto textExample = CreateRef<Scene>();
+            Check(Serialization::SceneSerialize(textExample).Deserialize(Project::GetActiveProjectAssetPath("Scenes/Text.scene").string()), "text example load");
+            for (const auto size : {glm::ivec2(1280,720), glm::ivec2(1920,1080), glm::ivec2(1024,768), glm::ivec2(480,720)})
+            {
+                target.Reset(size.x,size.y); textExample->SetViewportSize(size.x,size.y);
+                textExample->OnUpdateEditor(0.0f,glm::mat4(1));
+                target.Save(output / ("text-" + std::to_string(size.x) + "x" + std::to_string(size.y) + ".ppm"));
+                CheckGL("Text example resize");
+            }
+            target.Reset(1280,720); textExample->SetViewportSize(1280,720);
+            textExample->OnUpdateRuntime(0.0f);
+            target.Save(output / "text-runtime.ppm");
+            CheckGL("Text camera-free runtime");
+            target.Reset(1280,720);
+            textExample->OnUpdateSimulate(0.0f, glm::mat4(1));
+            target.Save(output / "text-simulate.ppm");
+            CheckGL("Text simulation");
+            Check(UI::GetGlyphStatistics().Pages > 0, "project has populated text cache");
+            Check(bool(Project::Load(fs::absolute(argv[2]))), "reload project after text rendering");
+            Core::Application::Get().FlushRendererCommands();
+            Check(UI::GetGlyphStatistics().Pages == 0 && UI::GetGlyphStatistics().RetiredPages == 0, "project reload clears live and retired text pages");
         }
-        ENGINE_INFO("PASS: UI pixels, texture orientation, alpha, ordering, state restoration, batch boundaries, resize, serialization and RuntimeLayer");
+        ENGINE_INFO("PASS: UI image/text pixels, UTF8 font rendering, glyph cache, lifetime, batches, resize, serialization and RuntimeLayer");
         return 0;
     }
     catch (const std::exception &error) { ENGINE_ERROR("UI P2 test failed: {}", error.what()); return 1; }

@@ -51,6 +51,8 @@ namespace Engine
         UITYPE_Color,
         UITYPE_FilePath,
         UITYPE_Texture2D,
+        UITYPE_Font,
+        UITYPE_MultilineText,
     };
 
     enum UIProperty

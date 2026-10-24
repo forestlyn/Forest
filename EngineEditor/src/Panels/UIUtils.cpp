@@ -1,5 +1,6 @@
 #include "UIUtils.h"
 #include <imgui_internal.h>
+#include <misc/cpp/imgui_stdlib.h>
 #include <glm/gtc/type_ptr.hpp>
 #include <functional>
 #include "Engine/Core/UUID.h"
@@ -241,8 +242,16 @@ namespace EngineEditor
         case Engine::MetaKind::String:
         {
             std::string *stringValue = (std::string *)value;
-            char buffer[256];
-            strncpy(buffer, stringValue->c_str(), sizeof(buffer));
+            if (uiHint.uiKind == Engine::UIKind::UITYPE_MultilineText)
+            {
+                if (uiHint.uiProperty == Engine::UIProperty::ReadOnly)
+                    ImGui::TextUnformatted(stringValue->c_str());
+                else if (ImGui::InputTextMultiline(label.c_str(), stringValue, ImVec2(-1, 100)))
+                    return true;
+                break;
+            }
+            char buffer[256]{};
+            strncpy(buffer, stringValue->c_str(), sizeof(buffer) - 1);
             if (uiHint.uiProperty == Engine::UIProperty::ReadOnly)
             {
                 ImGui::Text("%s: %s", label.c_str(), buffer);
@@ -321,6 +330,15 @@ namespace EngineEditor
             {
                 ImGui::Text("%s: %s", label.c_str(), ((Engine::ResourceRef<void> *)value)->IsValid() ? ((Engine::ResourceRef<void> *)value)->path.c_str() : "None");
                 break;
+            }
+            if (uiHint.uiKind == Engine::UIKind::UITYPE_Font)
+            {
+                auto &font = *static_cast<Engine::ResourceRef<Engine::Font> *>(value);
+                DrawResourceRefField<Engine::Font>(label.c_str(), font);
+                ImGui::PushID(value);
+                if (ImGui::SmallButton("Clear font")) font.Clear();
+                if (!font.IsValid()) ImGui::TextDisabled("Select a project font (.ttf/.otf).");
+                ImGui::PopID();
             }
             if (uiHint.uiKind == Engine::UIKind::UITYPE_Texture2D)
             {
@@ -1013,5 +1031,6 @@ namespace EngineEditor
     template void UIUtils::DrawComponent<Engine::CircleComponent>(const std::string &name, Engine::Entity entity, bool removeable, bool canSetEnable, Engine::Ref<Engine::Scene> context);
     template void UIUtils::DrawComponent<Engine::CircleCollider2DComponent>(const std::string &name, Engine::Entity entity, bool removeable, bool canSetEnable, Engine::Ref<Engine::Scene> context);
     template void UIUtils::DrawComponent<Engine::UIImageComponent>(const std::string &name, Engine::Entity entity, bool removeable, bool canSetEnable, Engine::Ref<Engine::Scene> context);
+    template void UIUtils::DrawComponent<Engine::UITextComponent>(const std::string &name, Engine::Entity entity, bool removeable, bool canSetEnable, Engine::Ref<Engine::Scene> context);
     template void UIUtils::DrawComponent<Engine::ScriptComponent>(const std::string &name, Engine::Entity entity, const std::function<void(Engine::ScriptComponent &)> &uiFunction, bool removeable, bool canSetEnable);
 }

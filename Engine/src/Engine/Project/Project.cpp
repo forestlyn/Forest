@@ -2,6 +2,7 @@
 #include <fstream>
 #include "Engine/Serialization/ProjectSerialize.h"
 #include "ProjectUtils.h"
+#include "Engine/UI/UIRenderer.h"
 namespace Engine
 {
     Ref<Project> Project::s_ActiveProject = nullptr;
@@ -10,6 +11,7 @@ namespace Engine
         Ref<Project> project = CreateRef<Project>();
         project->m_Settings.Name = projectname;
         project->m_Settings.ScriptAssembly = "Scripts/bin/{config}/Game.dll";
+        UI::ShutdownRenderer();
         s_ActiveProject = project;
 
         if (!ProjectUtils::CreateProject(s_ActiveProject->m_Settings.Name, filepath))
@@ -37,6 +39,7 @@ namespace Engine
             LOG_ERROR("Failed to load project file: {0}", filepath.string());
             return nullptr;
         }
+        UI::ShutdownRenderer();
         s_ActiveProject = project;
         s_ActiveProject->m_ProjectDirectory = std::filesystem::absolute(filepath).parent_path();
         ENGINE_INFO("Loaded project: {0} {1}", project->GetActiveProjectName(), filepath.string());

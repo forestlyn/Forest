@@ -18,6 +18,9 @@ list(APPEND ENGINE_HEADERS "ThirdParty/filewatch/FileWatch.hpp")
 add_subdirectory("ThirdParty/glfw")
 add_subdirectory("ThirdParty/glad")
 add_subdirectory("ThirdParty/imgui")
+# Keep the upstream submodule unchanged; build its std::string widget adapter here.
+target_sources(imgui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/imgui/misc/cpp/imgui_stdlib.cpp")
+target_include_directories(imgui PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/imgui")
 add_subdirectory("ThirdParty/yaml-cpp")
 add_subdirectory("ThirdParty/Box2D")
 
@@ -68,6 +71,7 @@ target_include_directories(Engine
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/glfw/include>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/glad/include>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/stb_image>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/stb_truetype>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/ImGuizmo>
         $<BUILD_INTERFACE:${SHADERC_INCLUDE_DIR}>
 )

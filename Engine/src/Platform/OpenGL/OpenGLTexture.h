@@ -6,7 +6,7 @@ namespace Platform::OpenGL
     class OpenGLTexture2D : public Engine::Renderer::Texture2D
     {
     public:
-        OpenGLTexture2D(uint32_t width, uint32_t height);
+        OpenGLTexture2D(uint32_t width, uint32_t height, bool glyphPage = false);
         OpenGLTexture2D(uint32_t width, uint32_t height, int channels, void *data, const std::string &path);
         virtual ~OpenGLTexture2D();
 
@@ -40,5 +40,6 @@ namespace Platform::OpenGL
 
         int internalFormat = 0, dataFormat = 0;
         void *m_Data = nullptr;
+        bool m_GlyphPage = false;
     };
 } // namespace Platform::OpenGL

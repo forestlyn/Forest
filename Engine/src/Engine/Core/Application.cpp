@@ -472,6 +472,8 @@ namespace Engine::Core
 					ENGINE_INFO("[RenderCmd][Execute] frame={} cmd={} source={}", cmd.FrameIndex, cmd.CommandIndexInFrame, cmd.Source ? cmd.Source : "<unknown>");
 				}
 				cmd.Command();
+				// Release captured resources before later commands can destroy their GL context.
+				cmd.Command = {};
 			}
 		}
 		s_IsRenderThread = false;

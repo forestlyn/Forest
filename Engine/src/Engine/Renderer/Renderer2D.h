@@ -53,6 +53,7 @@ namespace Engine::Renderer
         static void DrawRotateSubTextureQuad(const glm::vec3 &position, const glm::vec2 &size, const float z_degrees, const Ref<SubTexture2D> &subTexture, const float tintFactor = 1.0f, const glm::vec4 &tintColor = glm::vec4(1.0f), int entityID = -1);
 
         static void DrawQuad(const glm::mat4 &transform, const glm::vec4 &color, int entityID = -1);
+        static void DrawQuadUV(const glm::mat4 &transform, const Ref<Texture2D> &texture, const glm::vec2 *uv, const glm::vec4 &color, int entityID = -1);
         static void DrawQuad(const glm::mat4 &transform, const Ref<Texture2D> &texture, const float tintFactor = 1.0f, const glm::vec4 &tintColor = glm::vec4(1.0f), int entityID = -1);
 
         static void DrawCircle(const glm::vec3 &position, const float radius, const glm::vec4 &color, float thickness = 1.0f, float fade = 0.005f, int entityID = -1);

@@ -1,4 +1,5 @@
 #include "Panels/SceneHierarchyPanel.h"
+#include "Panels/UIUtils.h"
 #include "Engine/Core/Application.h"
 #include "Engine/Core/RuntimePaths.h"
 #include "Engine/Core/Log.h"
@@ -70,6 +71,34 @@ int main(int argc, char **argv)
         unsigned char *pixels; int width, height;
         io.Fonts->GetTexDataAsRGBA32(&pixels, &width, &height);
         io.Fonts->SetTexID(ImTextureID(1));
+        {
+            std::string content(600, 'A');
+            content += "\n中文标题";
+            const std::string original = content;
+            auto drawText = [&](bool focus = false)
+            {
+                ImGui::NewFrame();
+                ImGui::SetNextWindowPos({10,10}, ImGuiCond_Always);
+                ImGui::SetNextWindowSize({500,300}, ImGuiCond_Always);
+                ImGui::Begin("Text editing test");
+                if (focus) ImGui::SetKeyboardFocusHere();
+                Engine::MetaUIHint hint;
+                hint.uiKind = Engine::UIKind::UITYPE_MultilineText;
+                EngineEditor::UIUtils::DrawValueEdit("Text", &content, Engine::Reflect<std::string>(), hint);
+                ImGui::End(); ImGui::Render();
+            };
+            drawText(true); drawText();
+            Check(content == original,"multiline inspector preserves strings over 256 bytes");
+            io.AddKeyEvent(ImGuiMod_Ctrl,true); io.AddKeyEvent(ImGuiKey_End,true);
+            drawText();
+            io.AddKeyEvent(ImGuiKey_End,false); io.AddKeyEvent(ImGuiMod_Ctrl,false);
+            drawText();
+            io.AddInputCharactersUTF8("追加中文");
+            drawText();
+            Check(content == original + "追加中文","multiline inspector edits UTF8 with dynamic buffer growth");
+            ImGui::ClearActiveID();
+        }
+
         {
             auto scene = CreateRef<Scene>();
             auto a = scene->CreateEntity("A");

@@ -7,6 +7,23 @@
 #include "Engine/Core/Application.h"
 namespace Engine::Renderer
 {
+    Ref<Texture2D> Texture2D::CreateGlyphPage(uint32_t width, uint32_t height)
+    {
+        auto *page = new Platform::OpenGL::OpenGLTexture2D(width, height, true);
+        Ref<Texture2D> texture(page, [](Texture2D *object)
+        {
+            // SubmitRendererCommand executes inline when already on the render thread.
+            // UI shutdown and Renderer2D slot cleanup release all pages before context teardown.
+            ENQUEUE_RENDER_COMMAND(object)
+            delete object;
+            ENQUEUE_RENDER_COMMAND_END()
+        });
+        ENQUEUE_RENDER_COMMAND(texture)
+        texture->Init();
+        ENQUEUE_RENDER_COMMAND_END()
+        return texture;
+    }
+
     Ref<Texture2D> Texture2D::Create(uint32_t width, uint32_t height)
     {
         switch (Renderer::Renderer::GetAPI())

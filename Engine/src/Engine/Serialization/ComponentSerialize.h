@@ -23,6 +23,7 @@ namespace Engine::Serialization
         RectTransformComponent,
         TransformComponent,
         UIImageComponent,
+        UITextComponent,
         CanvasComponent,
         TagComponent,
         CameraComponent,

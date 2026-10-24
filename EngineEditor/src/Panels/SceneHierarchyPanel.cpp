@@ -386,6 +386,9 @@ namespace EngineEditor
         UIUtils::DrawComponent<Engine::CircleCollider2DComponent>("Circle Collider 2D", entity, true, true, m_Context);
 
         UIUtils::DrawComponent<Engine::UIImageComponent>("Image", entity, true, true, m_Context);
+        UIUtils::DrawComponent<Engine::UITextComponent>("Text", entity, true, true, m_Context);
+        if (entity.HasComponent<Engine::UITextComponent>())
+            ImGui::TextDisabled("Text: explicit line breaks only; overflow is visible.");
 
         UIUtils::DrawComponent<Engine::ScriptComponent>("Script", entity, [entity, scene = m_Context](Engine::ScriptComponent &scriptComponent)
                                                         {

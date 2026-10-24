@@ -5,6 +5,7 @@
 #include "Engine/Animation/AnimationClip2D.h"
 #include "Engine/Project/Project.h"
 #include "ResourceRef.h"
+#include "Font.h"
 #include "Engine/Core/RuntimePaths.h"
 #include <typeinfo>
 #include <unordered_map>
@@ -93,6 +94,12 @@ namespace Engine
         template <typename T>
         Ref<T> LoadAssetFromFile(const std::string &path);
     };
+
+    template <>
+    inline Ref<Font> ResourceManager::LoadAssetFromFile<Font>(const std::string &path)
+    {
+        return Font::Create(path);
+    }
 
     template <>
     inline Ref<Renderer::Texture2D> ResourceManager::LoadAssetFromFile<Renderer::Texture2D>(const std::string &path)

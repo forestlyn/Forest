@@ -2,6 +2,7 @@
 #include "RenderCommand.h"
 #include "Platform/OpenGL/OpenGLShader.h"
 #include "Renderer2D.h"
+#include "Engine/UI/UIRenderer.h"
 #include "Engine/Profile/Instrumentor.h"
 namespace Engine::Renderer
 {
@@ -17,6 +18,7 @@ namespace Engine::Renderer
     void Renderer::Shutdown()
     {
         ENGINE_PROFILING_FUNC();
+        UI::ShutdownRenderer();
         Renderer2D::Shutdown();
     }
 
