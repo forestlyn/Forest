@@ -32,7 +32,7 @@ namespace Engine::MyImGui
         // io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;  // Enable Multi-Viewport
 
         io.Fonts->AddFontFromFileTTF(Engine::Core::RuntimePaths::EngineResource("assets/fonts/googlesans/static/GoogleSans-Bold.ttf").string().c_str(), 22.0f);
-        io.FontDefault = io.Fonts->AddFontFromFileTTF(Engine::Core::RuntimePaths::EngineResource("assets/fonts/googlesans/static/GoogleSans-Regular.ttf").string().c_str(), 22.0f);
+        io.FontDefault = io.Fonts->AddFontFromFileTTF(Engine::Core::RuntimePaths::EngineResource("assets/fonts/NotoSansCJKsc-Regular/NotoSansCJKsc-Regular.otf").string().c_str(), 22.0f, nullptr, io.Fonts->GetGlyphRangesChineseFull());
 
         // Setup Dear ImGui style
         ImGui::StyleColorsDark();
@@ -88,10 +88,11 @@ namespace Engine::MyImGui
     {
         namespace fs = std::filesystem;
         const auto directory = Engine::Project::GetActiveProject()
-            ? Engine::Project::GetActiveProjectDirectory()
-            : Engine::Core::RuntimePaths::ExecutableDirectory();
+                                   ? Engine::Project::GetActiveProjectDirectory()
+                                   : Engine::Core::RuntimePaths::ExecutableDirectory();
         const auto path = fs::absolute(directory / "imgui.ini").lexically_normal();
-        if (path.string() == m_IniPath) return;
+        if (path.string() == m_IniPath)
+            return;
 
         if (!m_IniPath.empty())
             ImGui::SaveIniSettingsToDisk(m_IniPath.c_str());
@@ -102,7 +103,8 @@ namespace Engine::MyImGui
         {
             fs::copy_file(Engine::Core::RuntimePaths::EngineResource("template/project/imgui.ini"),
                           path, fs::copy_options::skip_existing, error);
-            if (error) ENGINE_WARN("Cannot initialize ImGui layout '{}': {}", path.string(), error.message());
+            if (error)
+                ENGINE_WARN("Cannot initialize ImGui layout '{}': {}", path.string(), error.message());
         }
 
         ImGui::ClearIniSettings();
