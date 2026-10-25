@@ -59,17 +59,17 @@ namespace EngineEditor
 
     void EditorCamera::OnUpdate(Engine::Core::Timestep ts)
     {
-        if (Engine::Core::Input::IsKeyPressed(FOREST_KEY_LEFT_ALT))
+        if (Engine::Input::Input::IsKeyPressed(FOREST_KEY_LEFT_ALT))
         {
-            const glm::vec2 &mouse{Engine::Core::Input::GetMouseX(), Engine::Core::Input::GetMouseY()};
+            const glm::vec2 &mouse{Engine::Input::Input::GetMouseX(), Engine::Input::Input::GetMouseY()};
             glm::vec2 delta = (mouse - m_InitialMousePosition) * 0.003f;
             m_InitialMousePosition = mouse;
 
-            if (Engine::Core::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_MIDDLE))
+            if (Engine::Input::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_MIDDLE))
                 MousePan(delta);
-            else if (Engine::Core::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_LEFT))
+            else if (Engine::Input::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_LEFT))
                 MouseRotate(delta);
-            else if (Engine::Core::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_RIGHT))
+            else if (Engine::Input::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_RIGHT))
                 MouseZoom(delta.y);
         }
 

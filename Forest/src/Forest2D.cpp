@@ -54,9 +54,9 @@ void Forest2D::OnUpdate(Engine::Core::Timestep timestep)
     {
         ENGINE_PROFILING_FUNC();
 
-        if (Engine::Core::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_LEFT))
+        if (Engine::Input::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_LEFT))
         {
-            auto [x, y] = Engine::Core::Input::GetMousePosition();
+            auto [x, y] = Engine::Input::Input::GetMousePosition();
             auto width = Engine::Core::Application::Get().GetWindowWidth();
             auto height = Engine::Core::Application::Get().GetWindowHeight();
             glm::vec2 worldPos = m_Scene->ScreenToWorld({x, y});

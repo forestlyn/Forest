@@ -1,8 +1,8 @@
-#include "Engine/Core/Input.h"
+#include "Engine/Input/Input.h"
 namespace Engine
 {
     static bool IsKeyPressed(int keycode)
     {
-        return Core::Input::IsKeyPressed(keycode);
+        return Input::Input::IsKeyPressed(keycode);
     }
 }

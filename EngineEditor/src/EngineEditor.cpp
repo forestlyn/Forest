@@ -327,8 +327,8 @@ namespace EngineEditor
     {
         if (m_SceneState == SceneState::Play)
             return false;
-        bool isCtrlPressed = Engine::Core::Input::IsKeyPressed(FOREST_KEY_LEFT_CONTROL) || Engine::Core::Input::IsKeyPressed(FOREST_KEY_RIGHT_CONTROL);
-        bool isShiftPressed = Engine::Core::Input::IsKeyPressed(FOREST_KEY_LEFT_SHIFT) || Engine::Core::Input::IsKeyPressed(FOREST_KEY_RIGHT_SHIFT);
+        bool isCtrlPressed = Engine::Input::Input::IsKeyPressed(FOREST_KEY_LEFT_CONTROL) || Engine::Input::Input::IsKeyPressed(FOREST_KEY_RIGHT_CONTROL);
+        bool isShiftPressed = Engine::Input::Input::IsKeyPressed(FOREST_KEY_LEFT_SHIFT) || Engine::Input::Input::IsKeyPressed(FOREST_KEY_RIGHT_SHIFT);
 
         switch (event.GetKeyCode())
         {
@@ -383,8 +383,8 @@ namespace EngineEditor
 
     bool EngineEditor::KeyPressedEventHandler(Engine::Event::KeyPressedEvent &event)
     {
-        bool isCtrlPressed = Engine::Core::Input::IsKeyPressed(FOREST_KEY_LEFT_CONTROL) || Engine::Core::Input::IsKeyPressed(FOREST_KEY_RIGHT_CONTROL);
-        bool isShiftPressed = Engine::Core::Input::IsKeyPressed(FOREST_KEY_LEFT_SHIFT) || Engine::Core::Input::IsKeyPressed(FOREST_KEY_RIGHT_SHIFT);
+        bool isCtrlPressed = Engine::Input::Input::IsKeyPressed(FOREST_KEY_LEFT_CONTROL) || Engine::Input::Input::IsKeyPressed(FOREST_KEY_RIGHT_CONTROL);
+        bool isShiftPressed = Engine::Input::Input::IsKeyPressed(FOREST_KEY_LEFT_SHIFT) || Engine::Input::Input::IsKeyPressed(FOREST_KEY_RIGHT_SHIFT);
 
         switch (event.GetKeyCode())
         {
@@ -540,7 +540,7 @@ namespace EngineEditor
             float rotationSnap = 45.0f;
             float scaleSnap = 0.5f;
             float *snapPtr = nullptr;
-            if (Engine::Core::Input::IsKeyPressed(FOREST_KEY_LEFT_CONTROL))
+            if (Engine::Input::Input::IsKeyPressed(FOREST_KEY_LEFT_CONTROL))
             {
                 switch (guizmoOperation)
                 {
@@ -587,7 +587,8 @@ namespace EngineEditor
         glm::mat4 viewProj;
         if (m_SceneState == SceneState::Play)
         {
-            if (!m_ActiveScene->GetPrimaryCameraEntity()) return;
+            if (!m_ActiveScene->GetPrimaryCameraEntity())
+                return;
             viewProj = m_ActiveScene->GetPrimaryCameraViewProjectionMatrix();
         }
         else
@@ -825,7 +826,8 @@ namespace EngineEditor
 
     void EngineEditor::RenderExportWindow()
     {
-        if (!m_ShowExportWindow) return;
+        if (!m_ShowExportWindow)
+            return;
         ImGui::SetNextWindowSize(ImVec2(620, 400), ImGuiCond_FirstUseEver);
         if (ImGui::Begin("Export Game", &m_ShowExportWindow))
         {
@@ -837,12 +839,13 @@ namespace EngineEditor
             if (ImGui::Button("Choose parent folder..."))
             {
                 auto selected = Engine::FileDialog::OpenFolderDialog(m_ExportParent, L"选择导出游戏的父目录");
-                if (!selected.empty()) m_ExportParent = std::move(selected);
+                if (!selected.empty())
+                    m_ExportParent = std::move(selected);
             }
             ImGui::InputText("New folder name", m_ExportFolder.data(), m_ExportFolder.size());
             const std::string name(m_ExportFolder.data());
             const bool validName = !name.empty() && name != "." && name != ".." &&
-                name.find_first_of("/\\:<>\"|?*") == std::string::npos && name.back() != '.' && name.back() != ' ';
+                                   name.find_first_of("/\\:<>\"|?*") == std::string::npos && name.back() != '.' && name.back() != ' ';
             if (validName && !m_ExportParent.empty())
                 ImGui::TextWrapped("Output: %s", (std::filesystem::u8path(m_ExportParent) / std::filesystem::u8path(name)).string().c_str());
             else
@@ -853,7 +856,8 @@ namespace EngineEditor
             if (ImGui::Button("Choose Release runtime..."))
             {
                 auto selected = Engine::FileDialog::OpenFolderDialog(m_ExportRuntime, L"选择已构建的 Release Runtime 目录");
-                if (!selected.empty()) m_ExportRuntime = std::move(selected);
+                if (!selected.empty())
+                    m_ExportRuntime = std::move(selected);
             }
             ImGui::BeginDisabled(!project || m_SceneState != SceneState::Edit || !validName || m_ExportParent.empty());
             if (ImGui::Button("Export"))

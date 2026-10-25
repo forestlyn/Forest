@@ -5,10 +5,13 @@
 #include "Engine/Core/Application.h"
 #include "Engine/Core/Layer.h"
 #include "Engine/Core/LayerStack.h"
-#include "Engine/Core/Input.h"
-#include "Engine/Core/KeyCode.h"
-#include "Engine/Core/MouseCode.h"
 #include "Engine/Core/Timestep.h"
+//-----------------------
+
+//-------input system-----
+#include "Engine/Input/Input.h"
+#include "Engine/Input/KeyCode.h"
+#include "Engine/Input/MouseCode.h"
 //-----------------------
 
 //------event system------

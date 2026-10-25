@@ -2,8 +2,8 @@
 #include "RuntimePaths.h"
 #include "Engine/pcheader.h"
 #include "Engine/Events/Event.h"
-#include "Engine/Core/Input.h"
-#include "Engine/Core/KeyCode.h"
+#include "Engine/Input/Input.h"
+#include "Engine/Input/KeyCode.h"
 #include "GLFW/glfw3.h"
 #include "Engine/Renderer/Renderer.h"
 #include "Engine/Profile/Instrumentor.h"
@@ -27,7 +27,7 @@ namespace Engine::Core
 		s_Instance = this;
 
 		m_Specification = spec;
-        RuntimePaths::Configure(spec.EngineResourceDirectory, spec.UserDataDirectory);
+		RuntimePaths::Configure(spec.EngineResourceDirectory, spec.UserDataDirectory);
 
 		ENGINE_INFO("current path:{}", std::filesystem::current_path().string());
 
@@ -41,7 +41,7 @@ namespace Engine::Core
 		windowSpec.Title = m_Specification.Name;
 		windowSpec.Width = m_Specification.Width;
 		windowSpec.Height = m_Specification.Height;
-        windowSpec.Visible = m_Specification.WindowVisible;
+		windowSpec.Visible = m_Specification.WindowVisible;
 
 		InitRendererMemoryPool();
 		StartRenderThread();
@@ -66,19 +66,19 @@ namespace Engine::Core
 		ENGINE_INFO("Renderer initialized successfully! {0}", renderBootstrapReady.load(std::memory_order_acquire));
 
 		// imgui init needs to be after window creation and s_Instance assignment
-        if (m_Specification.EnableImGui)
-        {
-            m_ImGuiLayer = new MyImGui::ImGuiLayer();
-            PushOverlay(m_ImGuiLayer);
-            m_ImGuiLayer->SetDarkThemeColors();
-        }
+		if (m_Specification.EnableImGui)
+		{
+			m_ImGuiLayer = new MyImGui::ImGuiLayer();
+			PushOverlay(m_ImGuiLayer);
+			m_ImGuiLayer->SetDarkThemeColors();
+		}
 
 #if defined(ENGINE_ENABLE_PROFILELAYER)
-        if (m_Specification.EnableImGui && m_Specification.EnableProfileLayer)
-        {
-            m_ProfileLayer = new Engine::Profile::ProfileLayer();
-            PushOverlay(m_ProfileLayer);
-        }
+		if (m_Specification.EnableImGui && m_Specification.EnableProfileLayer)
+		{
+			m_ProfileLayer = new Engine::Profile::ProfileLayer();
+			PushOverlay(m_ProfileLayer);
+		}
 #endif
 		ScriptEngine::Init();
 	}
@@ -87,10 +87,10 @@ namespace Engine::Core
 	{
 		ENGINE_PROFILING_FUNC();
 		ENGINE_INFO("Shutting down application...");
-        FlushRendererCommands();
-        m_LayerStack.Clear();
-        m_ImGuiLayer = nullptr;
-        ScriptEngine::Shutdown();
+		FlushRendererCommands();
+		m_LayerStack.Clear();
+		m_ImGuiLayer = nullptr;
+		ScriptEngine::Shutdown();
 		Renderer::Renderer::Shutdown();
 		DispatchRendererCommands();
 
@@ -102,7 +102,7 @@ namespace Engine::Core
 		StopRenderThread();
 		ReleaseRendererMemoryPool();
 		ENGINE_INFO("Render thread stopped and memory pool released successfully!");
-        s_Instance = nullptr;
+		s_Instance = nullptr;
 	}
 
 	void Application::Init()
@@ -112,7 +112,7 @@ namespace Engine::Core
 	void Application::Run()
 	{
 		ENGINE_PROFILING_FUNC();
-        m_LastFrameTime = static_cast<float>(glfwGetTime());
+		m_LastFrameTime = static_cast<float>(glfwGetTime());
 		while (m_Running)
 		{
 			{
@@ -144,7 +144,7 @@ namespace Engine::Core
 					for (auto layer : m_LayerStack)
 						layer->OnUpdate(deltaTime);
 				}
-                if (m_ImGuiLayer)
+				if (m_ImGuiLayer)
 				{
 					ENGINE_PROFILING_SCOPE("LayerStack OnImGuiRender");
 					{
@@ -189,6 +189,7 @@ namespace Engine::Core
 #else
 				DispatchRendererCommands();
 #endif
+				Input::Input::OnFrameEnd();
 			}
 		}
 	}
@@ -202,6 +203,9 @@ namespace Engine::Core
 	bool Application::OnEvent(Event::Event &e)
 	{
 		ENGINE_PROFILING_FUNC();
+
+		Input::Input::OnEvent(e);
+
 		Event::EventDispatcher dispatcher(e);
 		dispatcher.Dispatch<Event::WindowCloseEvent>(BIND_EVENT_FN(Application::OnWindowClose));
 		dispatcher.Dispatch<Event::WindowResizeEvent>(BIND_EVENT_FN(Application::OnWindowResize));
@@ -236,8 +240,8 @@ namespace Engine::Core
 		else
 		{
 			m_Minimized = false;
-            const auto [width, height] = m_Window->GetFramebufferSize();
-            Renderer::Renderer::SetViewport(0, 0, width, height);
+			const auto [width, height] = m_Window->GetFramebufferSize();
+			Renderer::Renderer::SetViewport(0, 0, width, height);
 		}
 		return false;
 	}

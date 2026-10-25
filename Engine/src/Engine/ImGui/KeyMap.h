@@ -1,7 +1,7 @@
 #pragma once
 #include "Engine/Core/Core.h"
-#include "Engine/Core/KeyCode.h"
-#include "Engine/Core/MouseCode.h"
+#include "Engine/Input/KeyCode.h"
+#include "Engine/Input/MouseCode.h"
 #include "imgui.h"
 // ImGui KeyMap
 namespace Engine::MyImGui
