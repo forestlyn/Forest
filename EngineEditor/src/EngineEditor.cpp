@@ -16,6 +16,7 @@
 #include "Engine/Project/ProjectExporter.h"
 #include "Utils.h"
 #include "Panels/Payload/DragDropPayload.h"
+#include "Engine/Input/Input.h"
 namespace EngineEditor
 {
 
@@ -257,6 +258,11 @@ namespace EngineEditor
         ImGui::InputInt("Max Quads", &maxQuads);
 
         ImGui::Text("FPS Count: %f", 1.0 / ts);
+
+        ImGui::Text("Input:");
+        ImGui::Text("Input Mouse Position: (%f,%f)", Engine::Input::Input::GetMouseX(), Engine::Input::Input::GetMouseY());
+        ImGui::Text("Input Mouse Delta: (%f,%f)", Engine::Input::Input::GetMouseDeltaX(), Engine::Input::Input::GetMouseDeltaY());
+        ImGui::Text("Input Mouse Scrolled Offset: (%f,%f)", Engine::Input::Input::GetMouseScrolledOffsetX(), Engine::Input::Input::GetMouseScrolledOffsetY());
 
         ImGui::End();
 

@@ -12,6 +12,12 @@ namespace Engine::Input
     };
     class Input
     {
+    private:
+        static void ASSERTINPUTVALID(int keycode)
+        {
+            ENGINE_ASSERT(keycode != -1, "Invalid keycode!");
+        }
+
     public:
         static void OnEvent(Event::Event &e)
         {
@@ -29,6 +35,7 @@ namespace Engine::Input
         static bool IsKeyPressed(int keycode)
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            ASSERTINPUTVALID(keycode);
             return s_Instance->IsKeyPressedImpl(keycode);
         }
 
@@ -36,6 +43,8 @@ namespace Engine::Input
         static bool IsKeyJustPressed(int keycode)
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            ASSERTINPUTVALID(keycode);
+
             return s_Instance->IsKeyJustPressedImpl(keycode);
         }
 
@@ -43,6 +52,8 @@ namespace Engine::Input
         static bool IsKeyJustReleased(int keycode)
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            ASSERTINPUTVALID(keycode);
+
             return s_Instance->IsKeyJustReleasedImpl(keycode);
         }
 
@@ -50,6 +61,8 @@ namespace Engine::Input
         static bool IsMouseButtonPressed(int button)
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            ASSERTINPUTVALID(button);
+
             return s_Instance->IsMouseButtonPressedImpl(button);
         }
 
@@ -57,6 +70,7 @@ namespace Engine::Input
         static bool IsMouseButtonJustPressed(int button)
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            ASSERTINPUTVALID(button);
             return s_Instance->IsMouseButtonJustPressedImpl(button);
         }
 
@@ -64,6 +78,7 @@ namespace Engine::Input
         static bool IsMouseButtonJustReleased(int button)
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            ASSERTINPUTVALID(button);
             return s_Instance->IsMouseButtonJustReleasedImpl(button);
         }
 
@@ -86,11 +101,39 @@ namespace Engine::Input
             return s_Instance->GetMouseYImpl();
         }
 
+        // Returns the current mouse X scroll offset.
+        static float GetMouseScrolledOffsetX()
+        {
+            ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            return s_Instance->GetMouseScrolledOffsetXImpl();
+        }
+
+        // Returns the current mouse Y scroll offset.
+        static float GetMouseScrolledOffsetY()
+        {
+            ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            return s_Instance->GetMouseScrolledOffsetYImpl();
+        }
+
         // Returns the mouse scroll offset since the last frame.
         static std::pair<float, float> GetMouseScrolledOffset()
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
             return s_Instance->GetMouseScrolledOffsetImpl();
+        }
+
+        // Returns the mouse movement delta along the X axis since the last frame.
+        static float GetMouseDeltaX()
+        {
+            ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            return s_Instance->GetMouseDeltaXImpl();
+        }
+
+        // Returns the mouse movement delta along the Y axis since the last frame.
+        static float GetMouseDeltaY()
+        {
+            ENGINE_ASSERT(s_Instance, "Input instance not set!");
+            return s_Instance->GetMouseDeltaYImpl();
         }
 
         // Returns the mouse movement delta since the last frame.
@@ -112,15 +155,23 @@ namespace Engine::Input
         bool IsMouseButtonPressedImpl(int button);
         bool IsMouseButtonJustPressedImpl(int button);
         bool IsMouseButtonJustReleasedImpl(int button);
+
         std::pair<float, float> GetMouseScrolledOffsetImpl();
-        std::pair<float, float> GetMousePositionImpl();
+        float GetMouseScrolledOffsetXImpl();
+        float GetMouseScrolledOffsetYImpl();
+
         std::pair<float, float> GetMouseDeltaImpl();
+        float GetMouseDeltaXImpl();
+        float GetMouseDeltaYImpl();
+
+        std::pair<float, float> GetMousePositionImpl();
         float GetMouseXImpl();
         float GetMouseYImpl();
 
     private:
         static Input *s_Instance;
         std::unordered_map<int, ButtonState> m_KeyMouseButtonStates;
+        bool hasInitMouse = false;
         float m_MouseX, m_MouseY;
         // Mouse movement delta since the last frame.
         float m_MouseDeltaX, m_MouseDeltaY;
