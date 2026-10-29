@@ -11,6 +11,24 @@ namespace Engine
         return entity.m_Scene == this && m_Registry.valid(entity.m_EntityHandle);
     }
 
+    bool Scene::IsPendingDestruction(UUID uuid) const
+    {
+        // Include legacy removal flags on ancestors, as the Entity overload does.
+        size_t remaining = m_EntityMap.size();
+        while (uint64_t(uuid) && remaining--)
+        {
+            auto found = m_EntityMap.find(uuid);
+            if (found == m_EntityMap.end() || !m_Registry.valid(found->second)) return false;
+            if (m_PendingDestruction.contains(uuid)) return true;
+            const auto *tag = m_Registry.try_get<TagComponent>(found->second);
+            if (tag && tag->IsRemove()) return true;
+            const auto *relation = m_Registry.try_get<RelationshipComponent>(found->second);
+            if (!relation) return false;
+            uuid = relation->GetParent();
+        }
+        return false;
+    }
+
     bool Scene::IsPendingDestruction(Entity entity) const
     {
         // Also honor legacy callers that mark TagComponent directly.

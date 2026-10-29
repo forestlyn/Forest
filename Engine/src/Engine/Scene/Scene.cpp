@@ -169,6 +169,13 @@ namespace Engine
         return Entity();
     }
 
+    entt::entity Scene::FindEntityHandle(UUID uuid) const
+    {
+        auto found = m_EntityMap.find(uuid);
+        return found != m_EntityMap.end() && m_Registry.valid(found->second)
+            ? found->second : entt::null;
+    }
+
     Entity Scene::GetEntityByUUID(UUID uuid)
     {
         if (m_EntityMap.find(uuid) != m_EntityMap.end())

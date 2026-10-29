@@ -21,6 +21,11 @@ add_executable(UILayoutTests EXCLUDE_FROM_ALL tests/UILayoutTests.cpp)
 target_link_libraries(UILayoutTests PRIVATE Engine)
 set_target_properties(UILayoutTests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/runtime/$<CONFIG>")
 
+# Headless UI hit testing with caller-owned layout snapshots.
+add_executable(UIRaycastTests EXCLUDE_FROM_ALL tests/UIRaycastTests.cpp)
+target_link_libraries(UIRaycastTests PRIVATE Engine)
+set_target_properties(UIRaycastTests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/runtime/$<CONFIG>")
+
 # Offscreen pixel integration tests use a hidden OpenGL window and the real render thread.
 add_executable(UITextTests EXCLUDE_FROM_ALL tests/UITextTests.cpp)
 target_link_libraries(UITextTests PRIVATE Engine)

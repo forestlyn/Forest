@@ -31,12 +31,16 @@ namespace Engine
         Entity CreateEntityWithID(UUID uuid);
         // Engine/internal access. Structural edits must use Scene, not raw registry writes.
         entt::registry &GetRegistry() { return m_Registry; }
+        const entt::registry &GetRegistry() const { return m_Registry; }
 
         bool OwnsEntity(const Entity &entity) const;
         bool IsPendingDestruction(Entity entity) const;
+        bool IsPendingDestruction(UUID uuid) const;
 
         Entity FindEntityByName(std::string_view name);
         Entity GetEntityByUUID(UUID uuid);
+        // Read-only lookup; missing or invalid handles return entt::null.
+        entt::entity FindEntityHandle(UUID uuid) const;
 
         void SetViewportSize(uint32_t width, uint32_t height);
 
