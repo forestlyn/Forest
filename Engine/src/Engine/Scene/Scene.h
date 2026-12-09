@@ -6,9 +6,13 @@
 #include <box2d/box2d.h>
 #include <unordered_set>
 #include "Engine/Core/UUID.h"
+#include "Engine/UI/UIEventSystem.h"
 namespace Engine
 {
-    namespace Serialization { class SceneSerialize; }
+    namespace Serialization
+    {
+        class SceneSerialize;
+    }
     class Entity;
     class Scene
     {
@@ -22,7 +26,8 @@ namespace Engine
         void OnUpdateEditor(Core::Timestep timestep, const glm::mat4 &viewProjectionMatrix, bool drawUI = true);
         void OnUpdateSimulate(Core::Timestep timestep, const glm::mat4 &viewProjectionMatrix, bool drawUI = true);
         // Editors can defer this until after their world-space debug overlays.
-        void RenderUI();
+        void RenderUI(const UI::PointerFrameInput *input = nullptr);
+        void CancelUIInput();
         bool HasValidCanvas() const;
 
         // Create an entity with a specific name,will add TagComponent and TransformComponent by default
@@ -107,6 +112,7 @@ namespace Engine
         bool RebuildHierarchyIndex();
         // Loading only: called after all entities exist, followed by RebuildHierarchyIndex.
         void RestoreRelationship(Entity entity, UUID parent, int order);
+        void HandleUIEvent(const Engine::UI::Layout &layout, glm::vec2 viewportPixels, const UI::PointerFrameInput *input);
 
         void RenderScene2D(glm::mat4 viewProjectionMatrix);
 
@@ -126,6 +132,8 @@ namespace Engine
         std::unordered_map<UUID, std::vector<UUID>> m_ChildrenByParent;
         std::unordered_set<UUID> m_PendingDestruction;
         bool m_FlushingDestruction = false;
+
+        UI::UIEventSystem m_EventSystem;
 
         friend class Entity;
         friend class Serialization::SceneSerialize;

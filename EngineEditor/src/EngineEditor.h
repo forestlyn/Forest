@@ -53,7 +53,6 @@ namespace EngineEditor
         void DuplicateEntity(Engine::Entity entity);
 
         void UIToolbar();
-        void UpdateSceneViewportBounds();
         void RenderGizmos();
 
         void OnLateRender();
@@ -96,7 +95,7 @@ namespace EngineEditor
 
         std::filesystem::path m_EditorProjectPath;
 
-        glm::vec2 m_SceneViewportBounds[2];
+        glm::vec2 m_SceneViewportBounds[2] = {glm::vec2(0.0f), glm::vec2(0.0f)};
 
         int ImGuizmo_operation = -1;
 

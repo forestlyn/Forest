@@ -2,6 +2,7 @@
 #include "Engine/Core/Core.h"
 #include "Engine/pcheader.h"
 #include "Engine/Events/Event.h"
+#include <glm/vec2.hpp>
 namespace Engine::Input
 {
     struct ButtonState
@@ -83,7 +84,7 @@ namespace Engine::Input
         }
 
         // Returns the current mouse position as a pair (x, y).
-        static std::pair<float, float> GetMousePosition()
+        static glm::vec2 GetMousePosition()
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
             return s_Instance->GetMousePositionImpl();
@@ -116,7 +117,7 @@ namespace Engine::Input
         }
 
         // Returns the mouse scroll offset since the last frame.
-        static std::pair<float, float> GetMouseScrolledOffset()
+        static glm::vec2 GetMouseScrolledOffset()
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
             return s_Instance->GetMouseScrolledOffsetImpl();
@@ -137,7 +138,7 @@ namespace Engine::Input
         }
 
         // Returns the mouse movement delta since the last frame.
-        static std::pair<float, float> GetMouseDelta()
+        static glm::vec2 GetMouseDelta()
         {
             ENGINE_ASSERT(s_Instance, "Input instance not set!");
             return s_Instance->GetMouseDeltaImpl();
@@ -156,15 +157,15 @@ namespace Engine::Input
         bool IsMouseButtonJustPressedImpl(int button);
         bool IsMouseButtonJustReleasedImpl(int button);
 
-        std::pair<float, float> GetMouseScrolledOffsetImpl();
+        glm::vec2 GetMouseScrolledOffsetImpl();
         float GetMouseScrolledOffsetXImpl();
         float GetMouseScrolledOffsetYImpl();
 
-        std::pair<float, float> GetMouseDeltaImpl();
+        glm::vec2 GetMouseDeltaImpl();
         float GetMouseDeltaXImpl();
         float GetMouseDeltaYImpl();
 
-        std::pair<float, float> GetMousePositionImpl();
+        glm::vec2 GetMousePositionImpl();
         float GetMouseXImpl();
         float GetMouseYImpl();
 

@@ -36,3 +36,8 @@ target_link_libraries(UIRenderTests PRIVATE Engine)
 target_include_directories(UIRenderTests PRIVATE "${CMAKE_SOURCE_DIR}/Engine/ThirdParty/glad/include")
 set_target_properties(UIRenderTests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/runtime/$<CONFIG>")
 add_dependencies(UIRenderTests ForestRuntimeResources)
+
+# Headless pointer state-machine tests with a recording dispatch implementation.
+add_executable(UIPointerInputTests EXCLUDE_FROM_ALL tests/UIPointerInputTests.cpp)
+target_link_libraries(UIPointerInputTests PRIVATE Engine)
+set_target_properties(UIPointerInputTests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/runtime/$<CONFIG>")

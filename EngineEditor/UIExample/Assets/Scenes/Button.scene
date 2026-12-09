@@ -1,0 +1,48 @@
+Scene: Button
+Entities:
+  - EntityID: 100
+    TagComponent: {Tag: "Button Canvas"}
+    RelationshipComponent: {Parent: 0, SiblingOrder: 0}
+    RectTransformComponent:
+      AnchorMin: [0, 0]
+      AnchorMax: [1, 1]
+      AnchoredPosition: [0, 0]
+      SizeDelta: [0, 0]
+      Pivot: [0.5, 0.5]
+    CanvasComponent:
+      ReferenceResolution: [1280, 720]
+      ScaleMode: ScaleWithScreenSize
+      MatchWidthOrHeight: 0.5
+      SortOrder: 0
+    UIImageComponent:
+      Color: [0.025, 0.04, 0.065, 1]
+      RaycastTarget: false
+  - EntityID: 500
+    TagComponent: {Tag: "Test Button"}
+    RelationshipComponent: {Parent: 100, SiblingOrder: 0}
+    RectTransformComponent:
+      AnchorMin: [0.5, 0.5]
+      AnchorMax: [0.5, 0.5]
+      AnchoredPosition: [0, 0]
+      SizeDelta: [320, 88]
+      Pivot: [0.5, 0.5]
+    UIImageComponent:
+      Color: [0.08, 0.36, 0.27, 1]
+      RaycastTarget: true
+  - EntityID: 501
+    TagComponent: {Tag: "Button Label"}
+    RelationshipComponent: {Parent: 500, SiblingOrder: 0}
+    RectTransformComponent:
+      AnchorMin: [0, 0]
+      AnchorMax: [1, 1]
+      AnchoredPosition: [0, 0]
+      SizeDelta: [0, 0]
+      Pivot: [0.5, 0.5]
+    UITextComponent:
+      Text: "点击测试"
+      FontRef: {path: Fonts/NotoSansCJKsc-Regular.otf}
+      FontSize: 32
+      Color: [1, 1, 1, 1]
+      HorizontalAlignment: Center
+      VerticalAlignment: Middle
+      RaycastTarget: false

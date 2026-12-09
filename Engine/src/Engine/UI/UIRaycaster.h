@@ -4,7 +4,10 @@
 #include <optional>
 #include <vector>
 
-namespace Engine { class Scene; }
+namespace Engine
+{
+    class Scene;
+}
 namespace Engine::UI
 {
     struct Layout;

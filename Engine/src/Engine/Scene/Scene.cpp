@@ -21,7 +21,8 @@ namespace Engine
                 for (auto e : view)
                 {
                     Entity entity = {e, this};
-                    if (!IsPendingDestruction(entity)) ScriptEngine::OnUpdateEntity(entity, timestep);
+                    if (!IsPendingDestruction(entity))
+                        ScriptEngine::OnUpdateEntity(entity, timestep);
                 }
 
                 m_Registry.view<NativeScriptComponent>().each([=](auto entity, NativeScriptComponent &nsc)
@@ -108,13 +109,19 @@ namespace Engine
             RenderUI();
     }
 
-    void Scene::RenderUI()
+    void Scene::RenderUI(const UI::PointerFrameInput *input)
     {
         if (!m_ViewportWidth || !m_ViewportHeight || m_Registry.view<CanvasComponent>().empty())
+        {
+            if (input)
+                CancelUIInput();
             return;
+        }
         const glm::vec2 viewport(m_ViewportWidth, m_ViewportHeight);
         const auto layout = UI::CalculateLayout(m_Registry, viewport);
         UI::Render(m_Registry, layout, viewport);
+        if (input)
+            HandleUIEvent(layout, viewport, input);
     }
 
     bool Scene::HasValidCanvas() const
@@ -145,7 +152,8 @@ namespace Engine
 
     Entity Scene::CreateEntityWithID(UUID uuid)
     {
-        if (uint64_t(uuid) == 0 || m_EntityMap.contains(uuid)) return {};
+        if (uint64_t(uuid) == 0 || m_EntityMap.contains(uuid))
+            return {};
         entt::entity entityHandle = m_Registry.create();
         Entity entity = Entity(entityHandle, this);
         entity.AddComponent<IDComponent>(uuid);
@@ -173,7 +181,8 @@ namespace Engine
     {
         auto found = m_EntityMap.find(uuid);
         return found != m_EntityMap.end() && m_Registry.valid(found->second)
-            ? found->second : entt::null;
+                   ? found->second
+                   : entt::null;
     }
 
     Entity Scene::GetEntityByUUID(UUID uuid)
@@ -439,7 +448,8 @@ namespace Engine
     void Scene::DestroyPhysicsWorld()
     {
         ENGINE_INFO("Destroying physics world");
-        if (b2World_IsValid(worldId)) b2DestroyWorld(worldId);
+        if (b2World_IsValid(worldId))
+            b2DestroyWorld(worldId);
         worldId = {};
         for (auto e : m_Registry.view<Rigidbody2DComponent>())
             m_Registry.get<Rigidbody2DComponent>(e).RuntimeBodyId = {};
@@ -498,7 +508,8 @@ namespace Engine
                     auto &rigidbody2D = view.get<Rigidbody2DComponent>(entity);
                     auto &transform = view.get<TransformComponent>(entity);
 
-                    if (!b2Body_IsValid(rigidbody2D.RuntimeBodyId)) continue;
+                    if (!b2Body_IsValid(rigidbody2D.RuntimeBodyId))
+                        continue;
                     b2Vec2 position = b2Body_GetPosition(rigidbody2D.RuntimeBodyId);
                     float angle = b2Rot_GetAngle(b2Body_GetRotation(rigidbody2D.RuntimeBodyId));
 

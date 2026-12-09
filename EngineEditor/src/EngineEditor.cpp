@@ -110,12 +110,24 @@ namespace EngineEditor
                 }
 
                 OnLateRender();
-                m_ActiveScene->RenderUI();
+                using Engine::Input::Input;
+                const glm::vec2 mousePos = Input::GetMousePosition();
+                const glm::vec2 displaySize = m_SceneViewportBounds[1] - m_SceneViewportBounds[0];
+                const auto &fb = m_FrameBuffer->GetSpecification();
+                Engine::UI::PointerFrameInput input;
+                input.Active = m_SceneState == SceneState::Play && m_FocusScene &&
+                               Engine::Core::Application::Get().IsWindowFocused() &&
+                               displaySize.x > 0 && displaySize.y > 0 && fb.Width && fb.Height;
+                if (input.Active)
+                {
+                    input.Position = (mousePos - m_SceneViewportBounds[0]) * glm::vec2(fb.Width, fb.Height) / displaySize;
+                    input.JustPressed = Input::IsMouseButtonJustPressed(FOREST_MOUSE_BUTTON_LEFT);
+                    input.JustReleased = Input::IsMouseButtonJustReleased(FOREST_MOUSE_BUTTON_LEFT);
+                }
+                m_ActiveScene->RenderUI(&input);
 
-                auto mousePos = ImGui::GetMousePos();
-
-                if (mousePos.x >= m_SceneViewportBounds[0].x && mousePos.x <= m_SceneViewportBounds[1].x &&
-                    mousePos.y >= m_SceneViewportBounds[0].y && mousePos.y <= m_SceneViewportBounds[1].y)
+                if (mousePos.x >= m_SceneViewportBounds[0].x && mousePos.x < m_SceneViewportBounds[1].x &&
+                    mousePos.y >= m_SceneViewportBounds[0].y && mousePos.y < m_SceneViewportBounds[1].y)
                 {
                     int pixelData = -1;
                     if (m_FrameBuffer->TryGetPixelData(m_PendingPixelDataRequestID, pixelData))
@@ -269,9 +281,9 @@ namespace EngineEditor
         // Scene
         {
             ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-            ImGui::Begin("Scene");
+            const bool sceneVisible = ImGui::Begin("Scene");
 
-            m_FocusScene = ImGui::IsWindowFocused();
+            m_FocusScene = sceneVisible && ImGui::IsWindowFocused();
             m_HoverScene = ImGui::IsWindowHovered();
 
             Engine::Core::Application::Get().GetImGuiLayer().BlockEvents(!(m_FocusScene || m_HoverScene));
@@ -290,6 +302,10 @@ namespace EngineEditor
             uint32_t textureID = m_FrameBuffer->GetColorAttachmentRendererID(0);
             auto m_Specs = m_FrameBuffer->GetSpecification();
             ImGui::Image((void *)(uint64_t)textureID, ImVec2{(float)m_Specs.Width, (float)m_Specs.Height}, ImVec2{0, 1}, ImVec2{1, 0});
+            const ImVec2 imageMin = ImGui::GetItemRectMin();
+            const ImVec2 imageMax = ImGui::GetItemRectMax();
+            m_SceneViewportBounds[0] = {imageMin.x, imageMin.y};
+            m_SceneViewportBounds[1] = sceneVisible ? glm::vec2(imageMax.x, imageMax.y) : m_SceneViewportBounds[0];
             if (ImGui::BeginDragDropTarget())
             {
                 if (const ImGuiPayload *payload = ImGui::AcceptDragDropPayload(ResourcePayloadTrait<Engine::Scene>::value))
@@ -303,7 +319,6 @@ namespace EngineEditor
             }
 
             RenderGizmos();
-            UpdateSceneViewportBounds();
 
             ImGui::End();
             ImGui::PopStyleVar();
@@ -318,6 +333,8 @@ namespace EngineEditor
 
     bool EngineEditor::OnEvent(Engine::Event::Event &event)
     {
+        if (event.GetEventType() == Engine::Event::EventType::WindowLostFocus && m_ActiveScene)
+            m_ActiveScene->CancelUIInput();
         if (m_SceneState == SceneState::Edit || m_SceneState == SceneState::Simulate)
         {
             m_EditorCamera.OnEvent(event);
@@ -513,16 +530,6 @@ namespace EngineEditor
         ImGui::End();
     }
 
-    void EngineEditor::UpdateSceneViewportBounds()
-    {
-        auto windowPos = ImGui::GetWindowPos();
-        auto viewportMin = ImGui::GetWindowContentRegionMin();
-        auto viewportMax = ImGui::GetWindowContentRegionMax();
-
-        m_SceneViewportBounds[0] = {windowPos.x + viewportMin.x, windowPos.y + viewportMin.y};
-        m_SceneViewportBounds[1] = {windowPos.x + viewportMax.x, windowPos.y + viewportMax.y};
-    }
-
     void EngineEditor::RenderGizmos()
     {
         Engine::Entity selectedEntity = m_SceneHierarchyPanel->GetSelectedEntity();
@@ -665,6 +672,7 @@ namespace EngineEditor
         m_SceneHierarchyPanel->SetContext(m_ActiveScene);
         m_ActiveScene->OnEditorStop();
         m_ActiveScene->OnRuntimeStart();
+        ImGui::SetWindowFocus("Scene");
     }
 
     void EngineEditor::SimulateScene()

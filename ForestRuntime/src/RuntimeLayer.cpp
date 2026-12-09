@@ -1,5 +1,7 @@
 #include "RuntimeLayer.h"
 #include "Engine/Core/Application.h"
+#include "Engine/Input/Input.h"
+#include "Engine/Input/MouseCode.h"
 #include "Engine/Renderer/RenderCommand.h"
 #include "Engine/Serialization/SceneSerialize.h"
 #include "Engine/Scripts/ScriptEngine.h"
@@ -53,13 +55,30 @@ namespace ForestRuntime
     void RuntimeLayer::OnUpdate(Engine::Core::Timestep timestep)
     {
         // Query pixels each frame: monitor DPI changes need not change logical window size.
-        const auto [width, height] = Engine::Core::Application::Get().GetWindow().GetFramebufferSize();
+        auto &app = Engine::Core::Application::Get();
+        const auto &window = app.GetWindow();
+        const auto [width, height] = window.GetFramebufferSize();
         m_Scene->SetViewportSize(width, height);
-        if (!width || !height) return;
+        if (!width || !height)
+        {
+            m_Scene->CancelUIInput();
+            return;
+        }
         Engine::Renderer::RenderCommand::SetViewport(0, 0, width, height);
         Engine::Renderer::RenderCommand::SetClearColor({0.08f, 0.08f, 0.1f, 1.0f});
         Engine::Renderer::RenderCommand::Clear();
-        m_Scene->OnUpdateRuntime(timestep);
+        m_Scene->OnUpdateRuntime(timestep, false);
+        using Engine::Input::Input;
+        const glm::vec2 clientSize(window.GetWidth(), window.GetHeight());
+        Engine::UI::PointerFrameInput input;
+        input.Active = app.IsWindowFocused() && clientSize.x > 0 && clientSize.y > 0;
+        if (input.Active)
+        {
+            input.Position = Input::GetMousePosition() * glm::vec2(width, height) / clientSize;
+            input.JustPressed = Input::IsMouseButtonJustPressed(FOREST_MOUSE_BUTTON_LEFT);
+            input.JustReleased = Input::IsMouseButtonJustReleased(FOREST_MOUSE_BUTTON_LEFT);
+        }
+        m_Scene->RenderUI(&input);
         ++m_FrameCount;
         if (m_FrameLimit && m_FrameCount >= m_FrameLimit)
             Engine::Core::Application::Get().Shutdown();
@@ -67,6 +86,8 @@ namespace ForestRuntime
 
     bool RuntimeLayer::OnEvent(Engine::Event::Event &event)
     {
+        if (event.GetEventType() == Engine::Event::EventType::WindowLostFocus && m_Scene)
+            m_Scene->CancelUIInput();
         Engine::Event::EventDispatcher dispatcher(event);
         dispatcher.Dispatch<Engine::Event::WindowResizeEvent>([this](auto &resize)
         {

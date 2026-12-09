@@ -56,10 +56,10 @@ void Forest2D::OnUpdate(Engine::Core::Timestep timestep)
 
         if (Engine::Input::Input::IsMouseButtonPressed(FOREST_MOUSE_BUTTON_LEFT))
         {
-            auto [x, y] = Engine::Input::Input::GetMousePosition();
+            glm::vec2 mousePos = Engine::Input::Input::GetMousePosition();
             auto width = Engine::Core::Application::Get().GetWindowWidth();
             auto height = Engine::Core::Application::Get().GetWindowHeight();
-            glm::vec2 worldPos = m_Scene->ScreenToWorld({x, y});
+            glm::vec2 worldPos = m_Scene->ScreenToWorld(mousePos);
             m_ParticleTemplate.Position = glm::vec3(worldPos.x, worldPos.y, 0.0f);
             // ENGINE_INFO("Left Mouse Button Pressed - Emitting Particle: Screen Pos: ({}, {}), World Pos: ({}, {})", x, y, worldPos.x, worldPos.y);
             m_ParticleSystem->Emit(m_ParticleTemplate);

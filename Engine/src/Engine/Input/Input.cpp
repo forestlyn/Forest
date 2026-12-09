@@ -110,9 +110,9 @@ namespace Engine::Input
         return m_KeyMouseButtonStates[button].JustReleased;
     }
 
-    std::pair<float, float> Input::GetMouseScrolledOffsetImpl()
+    glm::vec2 Input::GetMouseScrolledOffsetImpl()
     {
-        return {m_MouseScrolledX, m_MouseScrolledY};
+        return glm::vec2(m_MouseScrolledX, m_MouseScrolledY);
     }
 
     float Input::GetMouseScrolledOffsetXImpl()
@@ -125,9 +125,9 @@ namespace Engine::Input
         return m_MouseScrolledY;
     }
 
-    std::pair<float, float> Input::GetMousePositionImpl()
+    glm::vec2 Input::GetMousePositionImpl()
     {
-        return {m_MouseX, m_MouseY};
+        return glm::vec2(m_MouseX, m_MouseY);
     }
 
     float Input::GetMouseXImpl()
@@ -140,9 +140,9 @@ namespace Engine::Input
         return m_MouseY;
     }
 
-    std::pair<float, float> Input::GetMouseDeltaImpl()
+    glm::vec2 Input::GetMouseDeltaImpl()
     {
-        return {m_MouseDeltaX, m_MouseDeltaY};
+        return glm::vec2(m_MouseDeltaX, m_MouseDeltaY);
     }
 
     float Input::GetMouseDeltaXImpl()
